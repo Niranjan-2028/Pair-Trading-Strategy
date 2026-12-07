@@ -45,7 +45,7 @@ log_training_period_prices = np.log(training_period_prices[bank_stocks])
 log_testing_period_prices = np.log(testing_period_prices[bank_stocks])
 
 log_training_period_returns = np.log(training_period_prices[bank_stocks]/training_period_prices[bank_stocks].shift(1))
-log_training_period_returns = log_traning_period_returns.dropna()
+log_training_period_returns = log_training_period_returns.dropna()
 ```
 
 ### 3. Calculation of Correlation:
