@@ -25,7 +25,8 @@ adjusted_close_price = yf.download(
     bank_stocks,
     start = "2020-01-01",
     end = "2025-12-31",
-    progress=False
+    progress=False,
+    auto_adjust=True
 )["Close"]
 
 adjusted_close_price = adjusted_close_price.dropna()
@@ -35,7 +36,7 @@ testing_period_prices = adjusted_close_price.loc ["2025" : "2025"]
 ```
 
 ### 2. Calculation of log daily prices and log daily returns:
-Convert the adjusted closing prices into log prices. This transformation is preferred because it measures relative percentage changes rather than raw currency fluctuations, which helps stabilize statistical variance over time and for the log return use `log_returns = lo[P_t/P_(t-1)]`
+Convert the adjusted closing prices into log prices. This transformation is preferred because it measures relative percentage changes rather than raw currency fluctuations, which helps stabilize statistical variance over time and for the log return use `$log_returns = \ln[P_t/P_{t-1}]$`.
 ```python
 import numpy as np
 import pandas as pd
@@ -43,8 +44,8 @@ import pandas as pd
 log_training_period_prices = np.log(training_period_prices[bank_stocks])
 log_testing_period_prices = np.log(testing_period_prices[bank_stocks])
 
-log_traning_period_returns = np.log(training_period_prices[bank_stocks]/training_period_prices[bank_stocks].shift(1))
-log_traning_period_returns = log_traning_period_returns.dropna()
+log_training_period_returns = np.log(training_period_prices[bank_stocks]/training_period_prices[bank_stocks].shift(1))
+log_training_period_returns = log_traning_period_returns.dropna()
 ```
 
 ### 3. Calculation of Correlation:
@@ -136,7 +137,7 @@ print(best_pairs)
 
 ## Process for the taking long and short position 
 ### 1. Calculation of spread and Z-score:
-Based on the heatmap, `ICICIBANK and AXISBANK` meet both the correlation and p-value criteria. The correlation and p-value between them are  `0.756924` and `0.045643` respectively, indicating a strong, statistically significant cointegration relationship suitable for a pair trading strategy. So I can use these two stocks for spread calculation. `Spread = log_price_ICICIBANK - beta * log_price_AXISBANK`. To implement the strategy, we calculate the spread using training period, which is used to determine the mean and standard deviation (standard error) and, the testing period. The hedge ratio (beta) is determine by performing a linear regression on the training price data for the best pairs. The below code give you the z value graph.
+Based on the heatmap, `ICICIBANK and AXISBANK` meet both the correlation and p-value criteria. The correlation and p-value between them are  `0.756924` and `0.045643` respectively, indicating a strong, statistically significant cointegration relationship suitable for a pair trading strategy. So I can use these two stocks for spread calculation. `Spread = log_price_ICICIBANK - beta * log_price_AXISBANK`. To implement the strategy, we calculate the spread using training period, which is used to determine the mean and standard deviation and, the testing period. The hedge ratio (beta) is determine by performing a linear regression on the training price data for the best pairs. The below code give you the z value graph.
 ```python
 import statsmodels.api as sm
 import matplotlib.dates as mdates
@@ -188,11 +189,11 @@ plt.show()
 The trading signals are generated based on the Z-score of the spread. We maintain a neutral position when the Z-score remain between -2 to 2.
 
 - **Entry Signals:**
-  - When the Z-score is between 1.9 to 2.1, we enter a long position for AXISBANK (x) and a short position for ICICIBANK (y).
-  - When the Z-score is between -2.1 to -1.9, we enter a long position for ICICIBANK (y) and a short position for AXISBANK (X).
+  - When the Z-score is greater than and equal to 2, we enter a long position for AXISBANK (x) and a short position for ICICIBANK (y).
+  - When the Z-score is less than and equal to -2, we enter a long position for ICICIBANK (y) and a short position for AXISBANK (X).
 
 - **Exit Signals:**
-  -We close the both position when the Z-score is return to the range between -2 and 2.
+  -We close the both position when the Z-score is return to the range between -0.5 and 0.5.
 
 ### 3. Stop loss signals:
 When the Z-value is goes above the 3.5 and below the -3.5 then we close the both position.
