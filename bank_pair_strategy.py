@@ -77,8 +77,7 @@ for i in range(n):
 
         pvalue_matrix.iloc[i , j] =  pvalue
         pvalue_matrix.iloc[j , i] = pvalue
-# np.fill_diagonal(pvalue_matrix.values, 0)
-# print(pvalue_matrix)
+print(pvalue_matrix)
 
 
 plt.figure(figsize = (16,8))
@@ -108,7 +107,7 @@ best_pairs = pairs_df[
     (pairs_df['Correlation'] >= 0.7) &
     (pairs_df['P_value'] <= 0.05)
 ]
-# print(best_pairs)
+print(best_pairs)
 
 
 
