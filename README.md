@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 bank_stocks = [
-   "HDFCBANK.NS",
+    "HDFCBANK.NS",
     "ICICIBANK.NS",
     "SBIN.NS",
     "AXISBANK.NS",
@@ -67,7 +67,7 @@ sns.heatmap(correlation_matrix,
             mask=np.tril(np.ones_like(correlation_matrix,dtype=bool)),
             linecolor="black"
         )
-plt.title("Correlation between stocks of Indian bank from 2020 to 2024")
+plt.title("Correlation  between stocks of Indian bank from 2020 to 2024")
 plt.tight_layout()
 plt.show()
 ```
@@ -108,7 +108,7 @@ sns.heatmap(pvalue_matrix,
             annot=True,
             fmt="0.3f",
             mask= np.tril(np.ones_like(pvalue_matrix,dtype=bool)),
-            linecolor="black",
+            linecolor="black"
         )
 plt.title("P value between stocks of Indian bank from 2020 to 2024")
 plt.tight_layout()
@@ -149,15 +149,16 @@ x = sm.add_constant(x)
 
 model = sm.OLS(y,x).fit()
 
-training_spreaad_beta = model.params.iloc[1]
-training_spread = log_training_period_prices["ICICIBANK.NS"] - training_spreaad_beta * log_training_period_prices["AXISBANK.NS"]
+training_period_alpha = model.params.iloc[0] 
+training_spread_beta = model.params.iloc[1]
+training_spread = model.resid
 
 
-spread_test =  log_testing_period_prices["ICICIBANK.NS"] - training_spreaad_beta * log_testing_period_prices["AXISBANK.NS"]
+spread_test =  log_testing_period_prices["ICICIBANK.NS"] - training_period_alpha - training_spread_beta * log_testing_period_prices["AXISBANK.NS"]
     
-spread_mean = training_spread.mean()
-spread_std = training_spread.std()
-zscore =( spread_test - spread_mean)/spread_std
+training_spread_mean = training_spread.mean()
+training_spread_std = training_spread.std()
+zscore =( spread_test - training_spread_mean)/training_spread_std
 
 plt.figure(figsize = (16,8))
 plt.plot(zscore, label = "Z value")
